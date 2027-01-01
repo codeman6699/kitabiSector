@@ -127,6 +127,7 @@
     </header>
 
     <router-view />
+    <AiAssistant />
 
     <footer class="site-footer" id="contact">
       <div class="footer-main">
@@ -196,6 +197,7 @@ import {
   Clock, Info, ArrowUp, ArrowUpRight, X, FileText
 } from "lucide-vue-next";
 import SplashIntro from "./components/SplashIntro.vue";
+import AiAssistant from "./components/AiAssistant.vue";
 
 export default {
   name: "App",
@@ -204,7 +206,8 @@ export default {
     Search, Sun, Moon, Home, Users, Briefcase, Newspaper,
     FlaskConical, LayoutDashboard, Building2, Mail, MapPin,
     Clock, Info, ArrowUp, ArrowUpRight, X, FileText,
-    SplashIntro // ✅ FIX 2: register the component
+    SplashIntro,
+    AiAssistant
   },
 
   data() {
