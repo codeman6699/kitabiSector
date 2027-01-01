@@ -124,13 +124,15 @@ export default {
 
           if (!response.ok) throw new Error(`Assistant request failed (${response.status})`);
           const data = await response.json();
-          reply = data.reply || data.message;
+          reply = typeof data.reply === "string" ? data.reply.trim() : "";
+          if (!reply) throw new Error("The assistant endpoint returned no reply.");
+        } else {
+          reply = this.localAnswer(text);
         }
       } catch (error) {
-        reply = null;
+        reply = "I couldn't get an answer right now. Please try again later.";
       }
 
-      reply = reply || this.localAnswer(text);
       this.messages.push({ role: "assistant", text: reply });
       this.loading = false;
       this.scrollMessages();
@@ -138,34 +140,47 @@ export default {
     },
 
     localAnswer(text) {
-      const q = text.toLowerCase();
+      const q = text.toLowerCase().replace(/[’']/g, "");
+      const topics = [
+        {
+          pattern: /\b(service|services|serivisi|ubufasha)\b/,
+          answer: "Services: open Services to browse administration, community support, agriculture, education, public notices, and inquiry guidance."
+        },
+        {
+          pattern: /\b(about kitabi|about the sector|mission|vision|values|purpose|history|ibijyanye)\b/,
+          answer: "About Kitabi: open About to learn about the sector's mission, vision, values, community, and development priorities."
+        },
+        {
+          pattern: /\b(admin|administration|leadership|leader|leaders|governance|ubuyobozi)\b/,
+          answer: "Administration: open Administration for the local structure and leadership information. Confirm official names and roles with the sector office."
+        },
+        {
+          pattern: /\b(news|media|photo|photos|video|videos|story|stories|announcement|announcements|notice|notices|itangazo|amatangazo)\b/,
+          answer: "News and media: open News to explore available photos, videos, stories, and community updates."
+        },
+        {
+          pattern: /\b(research|study|studies|publication|publications|ubushakashatsi)\b/,
+          answer: "Research: open Research to explore the research records and publications available in the portfolio."
+        },
+        {
+          pattern: /\b(contact|phone|telephone|email|message|inquiry|inquiries|twandikire)\b/,
+          answer: "Contact: open Contact to send an inquiry or check the communication options shown there."
+        },
+        {
+          pattern: /\b(dashboard|data|statistic|statistics|population|budget|ibarurishamibare)\b/,
+          answer: "Dashboard: open Dashboard for the portfolio overview. Figures are illustrative or awaiting verified data, so confirm them before relying on them."
+        },
+        {
+          pattern: /\b(location|address|where|district|province|country|sector|cell|village|aho|nyamagabe|rwanda)\b/,
+          answer: "Location: Kitabi Sector is in Nyamagabe District, Southern Province, Rwanda."
+        }
+      ];
+      const answers = topics
+        .filter((topic) => topic.pattern.test(q))
+        .map((topic) => topic.answer);
 
-      if (/(service|seriv|serivisi|bikorwa|service)/.test(q)) {
-        return "Open Services to browse administration, community support, agriculture, education, public notices, and inquiry guidance.";
-      }
-      if (/(about|about kitabi|ibyo|amakuru|muganga)/.test(q)) {
-        return "About Kitabi explains the sector's location, mission, vision, values, and community development priorities.";
-      }
-      if (/(admin|leadership|administration|ubuyobozi)/.test(q)) {
-        return "Open Administration for the leadership page and the local administrative structure. Official names and roles should be verified.";
-      }
-      if (/(news|media|photo|video|amakuru|itangazo)/.test(q)) {
-        return "Open News for the Media Center, including photos, videos, stories, and community updates.";
-      }
-      if (/(research|study|publication|ubushakashatsi)/.test(q)) {
-        return "Open Research to explore available research records and publications.";
-      }
-      if (/(contact|phone|email|message|twandikire)/.test(q)) {
-        return "Open Contact to send an inquiry or find the available communication channels.";
-      }
-      if (/(dashboard|data|statistics|ibarurishamibare)/.test(q)) {
-        return "Open Dashboard for the community overview. Current dashboard figures are illustrative until verified data is connected.";
-      }
-      if (/(location|where|aho|ahe|nyamagabe|kitabi)/.test(q)) {
-        return "Kitabi Sector is in Nyamagabe District, Southern Province, Rwanda.";
-      }
-
-      return "I can help with Kitabi pages, services, administration, research, news, dashboard information, or contact details. Please ask a specific question.";
+      if (answers.length) return answers.join("\n\n");
+      return "I can answer questions about Kitabi's location, services, administration, news, research, dashboard, and contact information. Ask about one or more of those topics. For other questions, connect an AI endpoint using VUE_APP_AI_ENDPOINT.";
     },
 
     toggleVoice() {
