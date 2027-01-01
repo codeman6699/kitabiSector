@@ -17,17 +17,29 @@
           <span class="ai-status"></span>
           <strong>Kitabi Assistant</strong>
         </div>
-        <button type="button" class="ai-close" aria-label="Close assistant" @click="close">×</button>
+        <div class="ai-header-actions">
+          <button type="button" class="ai-reset" @click="resetChat">Reset</button>
+          <button type="button" class="ai-close" aria-label="Close assistant" @click="close">×</button>
+        </div>
       </header>
 
       <div ref="messages" class="ai-messages" aria-live="polite">
         <div
           v-for="(message, index) in messages"
           :key="index"
-          class="ai-message"
+          class="ai-message-row"
           :class="message.role"
         >
-          {{ message.text }}
+          <div class="ai-message" :class="message.role">{{ message.text }}</div>
+          <button
+            type="button"
+            class="ai-delete"
+            :aria-label="`Delete ${message.role} message`"
+            :disabled="loading"
+            @click="deleteMessage(index)"
+          >
+            Delete
+          </button>
         </div>
         <div v-if="loading" class="ai-message assistant typing">Thinking...</div>
       </div>
@@ -73,6 +85,7 @@ export default {
       loading: false,
       draft: "",
       recognition: null,
+      conversationId: 0,
       messages: [
         {
           role: "assistant",
@@ -99,10 +112,30 @@ export default {
       window.speechSynthesis?.cancel();
     },
 
+    resetChat() {
+      this.conversationId += 1;
+      this.messages = [
+        {
+          role: "assistant",
+          text: "Muraho! I can help you find Kitabi Sector pages, services, news, research, and contact information."
+        }
+      ];
+      this.draft = "";
+      this.loading = false;
+      this.stopVoice();
+      window.speechSynthesis?.cancel();
+      this.scrollMessages();
+    },
+
+    deleteMessage(index) {
+      this.messages.splice(index, 1);
+    },
+
     async send() {
       const text = this.draft.trim();
       if (!text || this.loading) return;
 
+      const conversationId = this.conversationId;
       this.messages.push({ role: "user", text });
       this.draft = "";
       this.loading = true;
@@ -132,6 +165,8 @@ export default {
       } catch (error) {
         reply = "I couldn't get an answer right now. Please try again later.";
       }
+
+      if (conversationId !== this.conversationId) return;
 
       this.messages.push({ role: "assistant", text: reply });
       this.loading = false;
@@ -266,16 +301,29 @@ export default {
   min-height: 58px; padding: 10px 14px; border-bottom: 1px solid var(--line);
 }
 .ai-header div { display: flex; align-items: center; gap: 8px; }
+.ai-header-actions { display: flex; align-items: center; gap: 8px; }
+.ai-reset {
+  border: 0; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.ai-reset:hover, .ai-delete:hover { color: var(--green); }
 .ai-status { width: 8px; height: 8px; border-radius: 50%; background: #53d78a; }
 .ai-close { border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
 .ai-messages { flex: 1; overflow-y: auto; padding: 14px; }
+.ai-message-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
+.ai-message-row.user { justify-content: flex-end; }
 .ai-message {
-  max-width: 82%; margin-bottom: 10px; padding: 10px 12px;
+  max-width: 82%; margin-bottom: 0; padding: 10px 12px;
   border-radius: 12px; font-size: 13px; line-height: 1.45;
   background: var(--soft); color: var(--text);
 }
 .ai-message.user { margin-left: auto; background: #16885a; color: #fff; border-bottom-right-radius: 4px; }
 .ai-message.assistant { border-bottom-left-radius: 4px; }
+.ai-delete {
+  flex-shrink: 0; padding: 4px 0; border: 0; background: transparent;
+  color: var(--muted); font: inherit; font-size: 10px; cursor: pointer;
+}
+.ai-delete:disabled { opacity: 0.45; cursor: not-allowed; }
 .typing { color: var(--muted); }
 .ai-composer {
   display: grid; grid-template-columns: 38px 1fr auto; gap: 8px;
