@@ -127,6 +127,7 @@
     </header>
 
     <router-view />
+    <KitabiAssistant />
 
     <footer class="site-footer" id="contact">
       <div class="footer-main">
@@ -196,6 +197,7 @@ import {
   Clock, Info, ArrowUp, ArrowUpRight, X, FileText
 } from "lucide-vue-next";
 import SplashIntro from "./components/SplashIntro.vue";
+import KitabiAssistant from "./components/KitabiAssistant.vue";
 
 export default {
   name: "App",
@@ -204,7 +206,8 @@ export default {
     Search, Sun, Moon, Home, Users, Briefcase, Newspaper,
     FlaskConical, LayoutDashboard, Building2, Mail, MapPin,
     Clock, Info, ArrowUp, ArrowUpRight, X, FileText,
-    SplashIntro // ✅ FIX 2: register the component
+    SplashIntro,
+    KitabiAssistant
   },
 
   data() {
@@ -1372,7 +1375,8 @@ export default {
         { title: "Contact", description: "Send a message or find contacts", path: "/contact", icon: Mail, color: "green", keywords: "contact email message twandikire mawasiliano" },
         { title: "Agriculture", description: "Farming and food security", path: "/services", icon: FileText, color: "green", keywords: "agriculture farming ubuhinzi kilimo" },
         { title: "Education", description: "Learning and skills", path: "/services", icon: FileText, color: "blue", keywords: "education schools uburezi elimu" },
-        { title: "Health", description: "Public health services", path: "/services", icon: FileText, color: "gold", keywords: "health wellness ubuzima afya" }
+        { title: "Health", description: "Public health services", path: "/services", icon: FileText, color: "gold", keywords: "health wellness ubuzima afya" },
+        { title: "Kitabi Places & Activities", description: "Schools, health facilities, businesses, hotels, and the sector office", path: "/#economic-activities", icon: Building2, color: "green", keywords: "kitabi schools hospitals market tea company kitabi city sacco petroleum station kitabi sp church university kitabi rp majyambere hotel umwami place hotel sector office" }
       ]
     };
   },

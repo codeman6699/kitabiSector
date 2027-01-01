@@ -75,7 +75,7 @@
           </p>
 
           <button
-            v-for="(result, index) in searchResults"
+            v-for="result in searchResults"
             :key="result.id"
             class="result-item"
             @click="selectResult(result)"

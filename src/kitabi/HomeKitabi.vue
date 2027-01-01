@@ -146,6 +146,26 @@
         </div>
       </section>
 
+      <section id="economic-activities" class="panel content-section activities-section">
+        <small class="eyebrow">KITABI COMMUNITY DIRECTORY</small>
+        <h2>Local places, services & activities</h2>
+        <p class="section-description">
+          Explore the institutions and businesses shared for Kitabi. Addresses and contact details are not listed until verified.
+        </p>
+        <div class="activities-grid">
+          <article v-for="place in localPlaces" :key="place.name" class="activity-card">
+            <span class="activity-icon" aria-hidden="true">{{ place.icon }}</span>
+            <div>
+              <small>{{ place.category }}</small>
+              <h3>{{ place.name }}</h3>
+            </div>
+          </article>
+        </div>
+        <p class="directory-note">
+          School and health-facility names can be added after confirmation. This list reflects community-submitted names and is not an official register.
+        </p>
+      </section>
+
       <!-- CTA -->
       <section id="contact" class="contact-section">
         <div>
@@ -197,6 +217,19 @@ export default {
         { key: "budget", icon: "◔", labelKey: "home.statBudget", value: "—", unit: "RWF", captionKey: "home.statBudgetCap" },
         { key: "revenue", icon: "▥", labelKey: "home.statRevenue", value: "—", unit: "RWF", captionKey: "home.statRevenueCap" },
         { key: "expend", icon: "↗", labelKey: "home.statExpenditure", value: "—", unit: "RWF", captionKey: "home.statExpenditureCap" }
+      ],
+      localPlaces: [
+        { name: "Schools in Kitabi", category: "Education", icon: "🎓" },
+        { name: "Hospitals and health facilities", category: "Health", icon: "✚" },
+        { name: "Kitabi Market", category: "Market", icon: "🛍" },
+        { name: "Kitabi Tea Company Limited (Kitabi City)", category: "Tea & agriculture", icon: "🍃" },
+        { name: "Kitabi SACCO", category: "Finance", icon: "▤" },
+        { name: "Kitabi SP (Kitabi Petroleum Station)", category: "Fuel", icon: "⛽" },
+        { name: "Kitabi Church", category: "Community", icon: "⛪" },
+        { name: "Kitabi RP (Kitabi University)", category: "Higher education", icon: "📚" },
+        { name: "Majyambere Hotel", category: "Hospitality", icon: "⌂" },
+        { name: "Umwami Place Hotel", category: "Hospitality", icon: "⌂" },
+        { name: "Kitabi Sector Office", category: "Public administration", icon: "🏛" }
       ]
     };
   },
@@ -472,6 +505,29 @@ export default {
 .admin-list strong { font-size: 11px; color: var(--text); }
 .admin-list small { color: var(--muted); font-size: 10px; }
 
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.activity-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+.activity-icon { font-size: 22px; }
+.activity-card small { color: var(--muted); font-size: 9px; }
+.activity-card h3 { margin-top: 4px; color: var(--text); font-size: 12px; }
+.directory-note { margin-top: 14px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+
 .contact-section {
   display: flex;
   align-items: center;
@@ -518,7 +574,7 @@ export default {
   .hero h1 { font-size: 47px; }
   .map-card { width: 100%; max-width: none; min-width: 0; }
   .statistics { padding: 12px; }
-  .info-grid, .admin-grid { grid-template-columns: 1fr; }
+  .info-grid, .admin-grid, .activities-grid { grid-template-columns: 1fr; }
   .contact-section { flex-direction: column; align-items: flex-start; padding: 20px; margin: 0 12px 16px; }
   .panel { margin: 0 12px 14px; }
 }
